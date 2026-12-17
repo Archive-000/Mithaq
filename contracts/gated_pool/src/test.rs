@@ -3,7 +3,7 @@ use proptest::prelude::*;
 use soroban_sdk::{
     symbol_short,
     testutils::{Address as _, Events as _, Ledger as _},
-    token, vec, Address, Env, IntoVal,
+    token, vec, Address, Env, IntoVal, InvokeError,
 };
 use test_support::{Contracts, GatedPoolClient, FUNDS, KYC};
 
@@ -53,6 +53,46 @@ fn deposit_allowed_after_kyc() {
     h.c.submit(&env, &user, &h.issuer, &KYC, 1_000_000);
     h.pool.deposit(&user, &100);
     assert_eq!(h.pool.get_balance(&user), 100);
+}
+
+#[test]
+fn deposit_rejects_balance_overflow() {
+    let env = Env::default();
+    env.mock_all_auths();
+    let h = deploy(&env);
+    let user = Address::generate(&env);
+
+    h.c.submit(&env, &user, &h.issuer, &KYC, 1_000_000);
+    h.pool.deposit(&user, &i128::MAX);
+
+    let code = match h.pool.try_deposit(&user, &1) {
+        Err(Ok(e)) => match InvokeError::from(e) {
+            InvokeError::Contract(code) => code,
+            other => panic!("expected a contract error, got {other:?}"),
+        },
+        Err(Err(e)) => match e {
+            InvokeError::Contract(code) => code,
+            other => panic!("expected a contract error, got {other:?}"),
+        },
+        Ok(Ok(())) => panic!("expected the overflowing deposit to be rejected"),
+        Ok(Err(e)) => panic!("expected a contract error, got {e:?}"),
+    };
+    assert_eq!(code, Error::InvalidAmount as u32);
+    assert_eq!(h.pool.get_balance(&user), i128::MAX);
+}
+
+#[test]
+fn deposit_accepts_balance_at_i128_max() {
+    let env = Env::default();
+    env.mock_all_auths();
+    let h = deploy(&env);
+    let user = Address::generate(&env);
+
+    h.c.submit(&env, &user, &h.issuer, &KYC, 1_000_000);
+    h.pool.deposit(&user, &(i128::MAX - 1));
+    h.pool.deposit(&user, &1);
+
+    assert_eq!(h.pool.get_balance(&user), i128::MAX);
 }
 
 #[test]

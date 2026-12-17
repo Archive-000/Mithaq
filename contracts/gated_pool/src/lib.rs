@@ -153,7 +153,9 @@ impl GatedPool {
             token_client.transfer(&caller, env.current_contract_address(), &amount);
         }
 
-        let balance = Self::balance_of(&env, &caller) + amount;
+        let balance = Self::balance_of(&env, &caller)
+            .checked_add(amount)
+            .unwrap_or_else(|| panic_with_error!(&env, Error::InvalidAmount));
         Self::set_balance(&env, &caller, balance);
 
         env.events().publish(
