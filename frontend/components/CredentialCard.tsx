@@ -95,7 +95,7 @@ export function CredentialCard({
                 color: "var(--accent)",
               }}
             >
-              {issuer}
+              {issuer?.trim() || "Unknown issuer"}
             </span>
           </div>
           <Badge variant="verified" dot={false}>
@@ -103,7 +103,7 @@ export function CredentialCard({
           </Badge>
         </div>
 
-        <h2 style={{ marginBottom: "0.35rem", fontSize: "1.35rem" }}>{type}</h2>
+        <h2 style={{ marginBottom: "0.35rem", fontSize: "1.35rem" }}>{type?.trim() || "Unknown credential"}</h2>
         <div
           className="mono faint"
           style={{ marginBottom: "1.4rem", fontSize: "0.75rem" }}
