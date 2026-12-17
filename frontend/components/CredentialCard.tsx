@@ -35,8 +35,10 @@ export function CredentialCard({
         /* gradient border via background on wrapper */
         padding: "1px",
         borderRadius: "20px",
-        background: "linear-gradient(145deg, color-mix(in srgb, var(--accent) 35%, transparent) 0%, var(--border-strong) 40%, color-mix(in srgb, var(--accent) 15%, transparent) 100%)",
-        boxShadow: "0 0 60px color-mix(in srgb, var(--accent) 8%, transparent), 0 24px 64px rgba(0,0,0,0.15)",
+        background:
+          "linear-gradient(145deg, color-mix(in srgb, var(--accent) 35%, transparent) 0%, var(--border-strong) 40%, color-mix(in srgb, var(--accent) 15%, transparent) 100%)",
+        boxShadow:
+          "0 0 60px color-mix(in srgb, var(--accent) 8%, transparent), 0 24px 64px rgba(0,0,0,0.15)",
       }}
     >
       {/* glow orb behind card */}
@@ -49,7 +51,8 @@ export function CredentialCard({
           width: 200,
           height: 200,
           borderRadius: "50%",
-          background: "radial-gradient(circle, color-mix(in srgb, var(--accent) 15%, transparent) 0%, transparent 70%)",
+          background:
+            "radial-gradient(circle, color-mix(in srgb, var(--accent) 15%, transparent) 0%, transparent 70%)",
           pointerEvents: "none",
           filter: "blur(20px)",
           zIndex: 0,
@@ -74,7 +77,8 @@ export function CredentialCard({
             left: 0,
             right: 0,
             height: "1px",
-            background: "linear-gradient(90deg, transparent, color-mix(in srgb, var(--accent) 40%, transparent) 40%, var(--border-strong) 60%, transparent)",
+            background:
+              "linear-gradient(90deg, transparent, color-mix(in srgb, var(--accent) 40%, transparent) 40%, var(--border-strong) 60%, transparent)",
           }}
         />
 
@@ -94,11 +98,16 @@ export function CredentialCard({
               {issuer}
             </span>
           </div>
-          <Badge variant="verified" dot={false}>Verified</Badge>
+          <Badge variant="verified" dot={false}>
+            Verified credential
+          </Badge>
         </div>
 
         <h2 style={{ marginBottom: "0.35rem", fontSize: "1.35rem" }}>{type}</h2>
-        <div className="mono faint" style={{ marginBottom: "1.4rem", fontSize: "0.75rem" }}>
+        <div
+          className="mono faint"
+          style={{ marginBottom: "1.4rem", fontSize: "0.75rem" }}
+        >
           {holder} · {network}
         </div>
 
@@ -121,9 +130,13 @@ export function CredentialCard({
                 borderTop: i === 0 ? "none" : "1px solid var(--border)",
               }}
             >
-              <span style={{ fontSize: "0.8rem", color: "var(--muted)" }}>{f.label}</span>
+              <span style={{ fontSize: "0.8rem", color: "var(--muted)" }}>
+                {f.label}
+              </span>
               {f.value ? (
-                <span className="mono accent" style={{ fontSize: "0.8rem" }}>{f.value}</span>
+                <span className="mono accent" style={{ fontSize: "0.8rem" }}>
+                  {f.value}
+                </span>
               ) : (
                 <span
                   className="row faint"

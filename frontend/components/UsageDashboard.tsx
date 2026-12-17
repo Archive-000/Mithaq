@@ -75,9 +75,11 @@ function QuotaRow({
   dim: UsageDimension;
   windowSeconds: number;
 }) {
-  const pct =
-    dim.limit > 0 ? Math.min(100, Math.round((dim.used / dim.limit) * 100)) : 0;
-  const exhausted = dim.throttled && dim.limit > 0;
+  const used = dim.used ?? 0;
+  const limit = dim.limit ?? 0;
+  const remaining = dim.remaining ?? 0;
+  const pct = limit > 0 ? Math.min(100, Math.round((used / limit) * 100)) : 0;
+  const exhausted = dim.throttled && limit > 0;
 
   return (
     <div
@@ -94,12 +96,24 @@ function QuotaRow({
           marginBottom: "0.4rem",
         }}
       >
-        <span className="row" style={{ gap: "0.45rem", fontSize: "0.8rem", minWidth: 0 }}>
+        <span
+          className="row"
+          style={{ gap: "0.45rem", fontSize: "0.8rem", minWidth: 0 }}
+        >
           <span style={{ color: "var(--faint)" }}>{icon}</span>
           <span style={{ fontWeight: 600 }}>{label}</span>
         </span>
-        <span className="mono" style={{ fontSize: "0.7rem", color: "var(--faint)" }}>
-          used <strong style={{ color: exhausted ? "var(--danger)" : "var(--text)" }}>{dim.used}</strong> / {dim.limit}
+        <span
+          className="mono"
+          style={{ fontSize: "0.7rem", color: "var(--faint)" }}
+        >
+          used{" "}
+          <strong
+            style={{ color: exhausted ? "var(--danger)" : "var(--text)" }}
+          >
+            {used}
+          </strong>{" "}
+          / {limit}
         </span>
       </div>
 
@@ -134,9 +148,14 @@ function QuotaRow({
           marginTop: "0.35rem",
         }}
       >
-        <span>{exhausted ? "Limit reached — new issuances rejected" : `${dim.remaining} of ${dim.limit} remaining`}</span>
+        <span>
+          {exhausted
+            ? "Limit reached — new issuances rejected"
+            : `${remaining} of ${limit} remaining`}
+        </span>
         <span className="mono">
-          resets in <strong>{fmtReset(dim.resetSeconds)}</strong> · {windowSeconds}s window
+          resets in <strong>{fmtReset(dim.resetSeconds)}</strong> ·{" "}
+          {windowSeconds}s window
         </span>
       </div>
     </div>
@@ -154,11 +173,14 @@ export function UsageDashboard({ wallet }: { wallet?: string }) {
     setLoading(true);
     setError("");
     try {
-      const qs = wallet && wallet.trim()
-        ? `?wallet=${encodeURIComponent(wallet.trim())}`
-        : "";
+      const qs =
+        wallet && wallet.trim()
+          ? `?wallet=${encodeURIComponent(wallet.trim())}`
+          : "";
       const res = await fetch(`/api/usage${qs}`);
-      const body = (await res.json()) as Partial<UsageResponse> & { error?: string };
+      const body = (await res.json()) as Partial<UsageResponse> & {
+        error?: string;
+      };
       if (!res.ok) throw new Error(body?.error ?? `HTTP ${res.status}`);
       setUsage(body as UsageResponse);
     } catch (e) {
@@ -190,7 +212,9 @@ export function UsageDashboard({ wallet }: { wallet?: string }) {
       >
         <span className="row" style={{ gap: "0.5rem" }}>
           <IconGauge size={15} style={{ color: "var(--accent)" }} />
-          <strong style={{ fontSize: "0.85rem" }}>Rate-limit &amp; quota</strong>
+          <strong style={{ fontSize: "0.85rem" }}>
+            Rate-limit &amp; quota
+          </strong>
         </span>
         <button
           type="button"
@@ -217,17 +241,31 @@ export function UsageDashboard({ wallet }: { wallet?: string }) {
         >
           <div
             className="row"
-            style={{ gap: "0.45rem", color: "var(--danger)", fontWeight: 600, fontSize: "0.8rem" }}
+            style={{
+              gap: "0.45rem",
+              color: "var(--danger)",
+              fontWeight: 600,
+              fontSize: "0.8rem",
+            }}
           >
             <IconAlertTriangle size={14} />
             Rate limit reached
           </div>
-          <div style={{ fontSize: "0.78rem", marginTop: "0.25rem", lineHeight: 1.6, color: "var(--muted)" }}>
+          <div
+            style={{
+              fontSize: "0.78rem",
+              marginTop: "0.25rem",
+              lineHeight: 1.6,
+              color: "var(--muted)",
+            }}
+          >
             Issuance is temporarily paused. The window resets in{" "}
             <strong className="mono" style={{ color: "var(--text)" }}>
-              {fmtReset(Math.max(ipDim.resetSeconds, walletDim?.resetSeconds ?? 0))}
-            </strong>
-            {" "}— you can resume then.
+              {fmtReset(
+                Math.max(ipDim.resetSeconds, walletDim?.resetSeconds ?? 0),
+              )}
+            </strong>{" "}
+            — you can resume then.
           </div>
         </div>
       )}
@@ -245,8 +283,15 @@ export function UsageDashboard({ wallet }: { wallet?: string }) {
       )}
 
       {!usage && !error && (
-        <div style={{ padding: "0.5rem 0", fontSize: "0.8rem", color: "var(--faint)" }}>
-          Computing your usage… (derived from the rate-limit store; nothing is recorded)
+        <div
+          style={{
+            padding: "0.5rem 0",
+            fontSize: "0.8rem",
+            color: "var(--faint)",
+          }}
+        >
+          Computing your usage… (derived from the rate-limit store; nothing is
+          recorded)
         </div>
       )}
 
@@ -266,15 +311,26 @@ export function UsageDashboard({ wallet }: { wallet?: string }) {
               windowSeconds={windowSeconds}
             />
           ) : (
-            <div className="faint" style={{ fontSize: "0.7rem", padding: "0.5rem 0 0.15rem" }}>
+            <div
+              className="faint"
+              style={{ fontSize: "0.7rem", padding: "0.5rem 0 0.15rem" }}
+            >
               <IconWallet size={11} style={{ marginRight: "0.3rem" }} />
-              Add a holder&apos;s address in the form above to see their per-wallet usage here.
+              Add a holder&apos;s address in the form above to see their
+              per-wallet usage here.
             </div>
           )}
 
-          <div className="faint" style={{ fontSize: "0.68rem", marginTop: "0.35rem", lineHeight: 1.6 }}>
-            Usage is per connection and per holder wallet over a {windowSeconds}-second
-            window. Polling this view never counts against your limits.
+          <div
+            className="faint"
+            style={{
+              fontSize: "0.68rem",
+              marginTop: "0.35rem",
+              lineHeight: 1.6,
+            }}
+          >
+            Usage is per connection and per holder wallet over a {windowSeconds}
+            -second window. Polling this view never counts against your limits.
           </div>
         </div>
       )}
