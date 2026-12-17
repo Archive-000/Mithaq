@@ -170,6 +170,11 @@ export function QrScanner({
           />
         </div>
       )}
+      {!error && (
+        <p role="status" className="faint" style={{ fontSize: "0.8rem", marginTop: "0.75rem", textAlign: "center" }}>
+          Scanning...
+        </p>
+      )}
       <canvas ref={canvasRef} style={{ display: "none" }} />
       <p
         className="faint"

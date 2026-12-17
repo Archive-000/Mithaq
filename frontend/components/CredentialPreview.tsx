@@ -138,7 +138,7 @@ export function CredentialPreview({
           gap: "0.65rem",
           padding: "0.75rem 1rem",
           borderRadius: "var(--radius)",
-          background: "rgba(255,255,255,0.025)",
+          background: "var(--bg-soft)",
           border: "1px solid var(--border)",
           marginBottom: "1.5rem",
         }}
