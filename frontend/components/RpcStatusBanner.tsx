@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
 import { IconAlertTriangle, IconRefresh } from "@tabler/icons-react";
 import { useRpcHealth } from "@/lib/rpc-health";
 
@@ -15,7 +16,30 @@ import { useRpcHealth } from "@/lib/rpc-health";
  */
 export function RpcStatusBanner() {
   const { degraded, issue, recheck } = useRpcHealth();
-  if (!degraded) return null;
+  const wasDegraded = useRef(false);
+  const [recovered, setRecovered] = useState(false);
+
+  // Confirm recovery briefly after an outage.
+  useEffect(() => {
+    if (degraded) {
+      wasDegraded.current = true;
+      setRecovered(false);
+      return;
+    }
+    if (!wasDegraded.current) return;
+    wasDegraded.current = false;
+    setRecovered(true);
+    const timer = setTimeout(() => setRecovered(false), 4_000);
+    return () => clearTimeout(timer);
+  }, [degraded]);
+
+  if (!degraded) {
+    return recovered ? (
+      <div role="status" className="row" style={{ justifyContent: "center", padding: "0.5rem 1.5rem", fontSize: "0.8125rem" }}>
+        RPC connected
+      </div>
+    ) : null;
+  }
 
   return (
     <div

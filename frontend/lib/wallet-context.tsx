@@ -36,6 +36,8 @@ interface WalletState {
   connecting: boolean;
   error: WalletConnectError | null;
   networkMismatch: boolean;
+  /** Re-read the wallet's network now instead of waiting for the next poll. */
+  recheckNetwork: () => void;
   /**
    * Set when the wallet reports a different account than the one the current
    * flow was prepared for (#61). `address` is deliberately left unchanged
@@ -100,6 +102,11 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
     };
   }, [address]);
 
+  const recheckNetwork = useCallback(() => {
+    if (!address) return;
+    getNetworkOk().then((ok) => setNetworkMismatch(!ok));
+  }, [address]);
+
   const connect = useCallback(async () => {
     setConnecting(true);
     setError(null);
@@ -161,6 +168,7 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
         connecting,
         error,
         networkMismatch,
+        recheckNetwork,
         pendingAccountSwitch,
         confirmAccountSwitch,
         cancelAccountSwitch,
