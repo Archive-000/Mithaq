@@ -26,6 +26,7 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
   className?: string;
   /** Children */
   children: React.ReactNode;
+  isLoading?: boolean;
   /** Internal ref forwarding */
   ref?: React.Ref<HTMLButtonElement | HTMLAnchorElement>;
 }
@@ -70,6 +71,7 @@ export function Button({
   className = "",
   children,
   disabled,
+  isLoading = false,
   style,
   ref,
   ...props
@@ -105,7 +107,7 @@ export function Button({
     <button
       className={classes}
       style={geometryStyle}
-      disabled={disabled}
+      disabled={disabled || isLoading}
       ref={ref as React.Ref<HTMLButtonElement>}
       {...props}
     >
