@@ -46,7 +46,7 @@ export function ConfigBanner({ requireIssuance = false }: { requireIssuance?: bo
         }}
         role="alert"
       >
-        <IconInfoCircle size={16} style={{ color: "var(--danger)", flexShrink: 0, marginTop: 2 }} />
+        <IconInfoCircle size={16} style={{ color: "var(--danger)", flexShrink: 0, marginTop: 2 }} aria-hidden="true" />
         <span>
           <strong style={{ color: "var(--danger)" }}>{t("config.mixedNetwork")}</strong>{" "}
           {networkProblems.map((p) => (
@@ -72,7 +72,7 @@ export function ConfigBanner({ requireIssuance = false }: { requireIssuance?: bo
       role="alert"
     >
 
-      <IconInfoCircle size={16} className="config-banner__icon" />
+      <IconInfoCircle size={16} className="config-banner__icon" aria-hidden="true" />
       <span className="config-banner__text">
         <strong className="config-banner__strong">{t("config.notConfigured")}</strong>{" "}
         {t("config.activeNetwork")}: <strong>{NETWORK}</strong>.{" "}

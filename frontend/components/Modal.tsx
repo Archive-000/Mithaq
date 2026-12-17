@@ -23,6 +23,7 @@ export interface ModalProps {
   onClose: () => void;
   /** Accessible name of the close button */
   closeLabel?: string;
+  onClose?: () => void;
   /** Dialog content */
   children: React.ReactNode;
   /** Optional className for the dialog body */
@@ -68,7 +69,7 @@ export function Modal({
 
     function onKeyDown(e: KeyboardEvent) {
       if (e.key === "Escape") {
-        onCloseRef.current();
+        onCloseRef.current?.();
         return;
       }
       if (e.key !== "Tab" || !dialogRef.current) return;

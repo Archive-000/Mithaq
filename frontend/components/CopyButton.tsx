@@ -4,9 +4,10 @@ import { useState } from "react";
 
 type CopyButtonProps = {
   value: string;
+  label?: string;
 }
 
-export default function CopyButton({ value }: CopyButtonProps) {
+export default function CopyButton({ value, label = "Copy" }: CopyButtonProps) {
   const [copied, setCopied] = useState(false);
 
   const handleCopyString = async () => {
@@ -71,6 +72,7 @@ export default function CopyButton({ value }: CopyButtonProps) {
           <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
         </svg>
       )}
+      <span className="copy-button__label">{copied ? "Copied" : label}</span>
     </button>
   )
 }
