@@ -1,5 +1,5 @@
-import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { fireEvent, render, screen } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
 import { Button } from "./Button";
 import { CodeBlock } from "./CodeBlock";
 import { Input } from "./Input";
@@ -26,6 +26,34 @@ describe("Button", () => {
     render(<Button onClick={() => (clicked = true)}>Click me</Button>);
     screen.getByRole("button", { name: "Click me" }).click();
     expect(clicked).toBe(true);
+  });
+
+  it("disables the button while isLoading is true", () => {
+    render(<Button isLoading>Submit</Button>);
+    const btn = screen.getByRole("button", { name: "Submit" });
+    expect(btn).toBeDisabled();
+    expect(btn).not.toHaveAttribute("isloading");
+  });
+
+  it("does not call the click handler while loading", () => {
+    const onClick = vi.fn();
+    render(<Button isLoading onClick={onClick}>Submit</Button>);
+    fireEvent.click(screen.getByRole("button", { name: "Submit" }));
+    expect(onClick).not.toHaveBeenCalled();
+  });
+
+  it("keeps a button clickable when isLoading is false", () => {
+    const onClick = vi.fn();
+    render(<Button isLoading={false} onClick={onClick}>Submit</Button>);
+    const btn = screen.getByRole("button", { name: "Submit" });
+    expect(btn).not.toBeDisabled();
+    fireEvent.click(btn);
+    expect(onClick).toHaveBeenCalledTimes(1);
+  });
+
+  it("still honors an explicit disabled prop", () => {
+    render(<Button disabled>Submit</Button>);
+    expect(screen.getByRole("button", { name: "Submit" })).toBeDisabled();
   });
 });
 
