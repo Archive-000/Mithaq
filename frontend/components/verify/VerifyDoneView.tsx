@@ -30,7 +30,12 @@ export function VerifyDoneView({
           marginBottom: "1rem",
         }}
       >
-        <IconCheck size={24} color="var(--accent)" stroke={2.5} />
+        <IconCheck
+          size={24}
+          color="var(--accent)"
+          stroke={2.5}
+          aria-hidden="true"
+        />
       </span>
       <div style={{ fontWeight: 500 }}>
         {isVerifiedProtocol ? "Verified" : "Credential saved"}
