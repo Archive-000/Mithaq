@@ -42,3 +42,8 @@ export function truncateTxHash(hash: string): string {
   if (!hash) return hash;
   return truncateMiddle(hash, 8, 6, "...");
 }
+
+/** Wallet button label: first 6 and last 4 characters of a Stellar address. */
+export function truncateWalletAddress(addr: string): string {
+  return truncateMiddle(addr, 6, 4, "...");
+}
