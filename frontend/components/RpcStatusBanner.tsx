@@ -48,7 +48,7 @@ export function RpcStatusBanner() {
         style={{ display: "inline-flex", alignItems: "center", gap: "0.3rem" }}
       >
         <IconRefresh size={12} stroke={2} />
-        Retry
+        Retry connection
       </button>
     </div>
   );

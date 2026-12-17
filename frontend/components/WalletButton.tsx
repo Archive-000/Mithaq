@@ -5,7 +5,7 @@ import { IconWallet, IconChevronDown, IconAlertTriangle, IconInfoCircle, IconRef
 import { useWallet } from "@/lib/wallet-context";
 import { getWalletErrorInfo, getWalletReportUrl } from "@/lib/wallet";
 import { NETWORK } from "@/lib/stellar";
-import { truncateAddress } from "@/lib/format";
+import { truncateWalletAddress } from "@/lib/format";
 import CopyButton from "@/components/CopyButton";
 
 export function WalletButton() {
@@ -21,11 +21,11 @@ export function WalletButton() {
             onClick={disconnect}
             disabled={connecting}
             title={t("wallet.disconnect")}
-            aria-label={t("wallet.disconnectAriaLabel", { address: truncateAddress(address) })}
+            aria-label={t("wallet.disconnectAriaLabel", { address: truncateWalletAddress(address) })}
             style={{ fontFamily: "var(--font-mono), monospace", fontSize: "0.8rem" }}
           >
             <IconWallet size={14} aria-hidden="true" />
-            {truncateAddress(address)}
+            {truncateWalletAddress(address)}
             <IconChevronDown size={13} style={{ opacity: 0.5 }} aria-hidden="true" />
           </button>
 
