@@ -108,6 +108,8 @@ pub enum DataKey {
     DeprecatedAt(Symbol, u32),
     /// Timestamp of the last upgrade (for audit trail).
     LastUpgradeTimestamp,
+    /// Emergency pause state for privileged key replacement.
+    Paused,
 }
 
 #[contracterror]
@@ -131,6 +133,8 @@ pub enum Error {
     RoleHolderMismatch = 8,
     /// `accept_admin` was called with no pending proposal (#342).
     NoPendingAdmin = 9,
+    /// A key replacement was attempted while the verifier was paused.
+    Paused = 10,
 }
 
 #[contract]
@@ -145,6 +149,7 @@ impl CredentialVerifier {
         let mut roles: Map<Symbol, Address> = Map::new(&env);
         roles.set(symbol_short!("admin"), admin);
         env.storage().instance().set(&DataKey::Roles, &roles);
+        env.storage().instance().set(&DataKey::Paused, &false);
     }
 
     /// Returns the contract version as an encoded u32.
@@ -424,10 +429,29 @@ impl CredentialVerifier {
     /// the `admin` role to an operations key, or prepare an `upgrader` /
     /// `pauser` key before such functionality is enabled.
     pub fn grant_role(env: Env, role: Symbol, address: Address) {
+        Self::ensure_not_paused(&env);
         Self::require_admin(&env);
         let mut roles: Map<Symbol, Address> = Self::roles(&env);
         roles.set(role, address);
         env.storage().instance().set(&DataKey::Roles, &roles);
+    }
+
+    /// Pause role-key replacements. The `pauser` role can be delegated by
+    /// the root admin while the verifier is active.
+    pub fn pause(env: Env) {
+        Self::require_role(&env, &symbol_short!("pauser"));
+        env.storage().instance().set(&DataKey::Paused, &true);
+    }
+
+    /// Resume role-key replacements.
+    pub fn unpause(env: Env) {
+        Self::require_role(&env, &symbol_short!("pauser"));
+        env.storage().instance().set(&DataKey::Paused, &false);
+    }
+
+    /// Returns whether role-key replacements are currently paused.
+    pub fn is_paused(env: Env) -> bool {
+        Self::paused(&env)
     }
 
     /// Remove `address` as the holder of `role`. Root-admin only.
@@ -547,6 +571,19 @@ impl CredentialVerifier {
             .instance()
             .get(&DataKey::Roles)
             .unwrap_or_else(|| panic_with_error!(env, Error::NotInitialized))
+    }
+
+    fn paused(env: &Env) -> bool {
+        env.storage()
+            .instance()
+            .get(&DataKey::Paused)
+            .unwrap_or(false)
+    }
+
+    fn ensure_not_paused(env: &Env) {
+        if Self::paused(env) {
+            panic_with_error!(env, Error::Paused);
+        }
     }
 
     /// Require `address` to be authenticated as the current holder of `role`,
