@@ -34,7 +34,8 @@ use ultrahonk_soroban_verifier::{UltraHonkVerifier, PROOF_BYTES};
 
 // ── Event types ──────────────────────────────────────────────────────────────
 // Topics follow the convention: (contract, action, credential_type).
-// `contract` is always `symbol_short!("cred_ver")` for CredentialVerifier events.
+// `contract` is always `VERIFIER_EVENT_TOPIC` for CredentialVerifier events.
+const VERIFIER_EVENT_TOPIC: Symbol = symbol_short!("cred_ver");
 
 /// Payload emitted when a verification key is registered or replaced.
 /// Topics: ("cred_ver", "vk_set", credential_type)
@@ -225,7 +226,7 @@ impl CredentialVerifier {
         //       data   = EventVkSet { admin, version, contract_version }
         env.events().publish(
             (
-                symbol_short!("cred_ver"),
+                VERIFIER_EVENT_TOPIC,
                 symbol_short!("vk_set"),
                 credential_type,
             ),
@@ -310,7 +311,7 @@ impl CredentialVerifier {
         env.storage().persistent().remove(&vk_key);
         env.events().publish(
             (
-                symbol_short!("cred_ver"),
+                VERIFIER_EVENT_TOPIC,
                 symbol_short!("vk_pruned"),
                 credential_type,
             ),
@@ -481,7 +482,7 @@ impl CredentialVerifier {
             .set(&DataKey::PendingAdmin, &new_admin);
 
         env.events().publish(
-            (symbol_short!("cred_ver"), symbol_short!("adm_prop")),
+            (VERIFIER_EVENT_TOPIC, symbol_short!("adm_prop")),
             new_admin,
         );
     }
@@ -521,7 +522,7 @@ impl CredentialVerifier {
         env.storage().instance().remove(&DataKey::PendingAdmin);
 
         env.events().publish(
-            (symbol_short!("cred_ver"), symbol_short!("adm_acc")),
+            (VERIFIER_EVENT_TOPIC, symbol_short!("adm_acc")),
             pending,
         );
     }
@@ -534,7 +535,7 @@ impl CredentialVerifier {
         env.storage().instance().remove(&DataKey::PendingAdmin);
 
         env.events()
-            .publish((symbol_short!("cred_ver"), symbol_short!("adm_canc")), ());
+            .publish((VERIFIER_EVENT_TOPIC, symbol_short!("adm_canc")), ());
     }
 
     /// Read the current pending admin proposal, if any (#342).
@@ -579,7 +580,7 @@ impl CredentialVerifier {
 
         // Emit upgrade event before executing the upgrade
         env.events().publish(
-            (symbol_short!("cred_ver"), symbol_short!("upgraded")),
+            (VERIFIER_EVENT_TOPIC, symbol_short!("upgraded")),
             EventContractUpgraded {
                 admin,
                 upgraded_at: env.ledger().timestamp(),
