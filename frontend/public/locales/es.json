@@ -118,6 +118,7 @@
   },
   "network": {
     "wrongNetwork": "Red incorrecta detectada. Cambia tu cartera a {network} para continuar.",
+    "checkAgain": "Comprobar de nuevo",
     "mismatchBanner": "Tu cartera está en la red incorrecta. Cambia a {network} en tu extensión de cartera para enviar — la generación de pruebas sigue funcionando, pero el envío está bloqueado hasta que las redes coincidan.",
     "testnet": "Testnet",
     "mainnet": "Mainnet",

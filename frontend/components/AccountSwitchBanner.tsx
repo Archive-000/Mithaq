@@ -41,7 +41,7 @@ export function AccountSwitchBanner() {
       <button type="button" className="btn btn-primary btn-sm" onClick={confirmAccountSwitch}>
         Use new account
       </button>
-      <button type="button" className="btn btn-ghost btn-sm" onClick={cancelAccountSwitch}>
+      <button type="button" className="btn btn-ghost btn-sm" onClick={cancelAccountSwitch} aria-label="Dismiss account switch notice">
         Keep previous account
       </button>
     </div>

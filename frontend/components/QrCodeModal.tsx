@@ -42,7 +42,7 @@ export function QrCodeModal({
   }, [value]);
 
   return (
-    <Modal title={title} onClose={onClose}>
+    <Modal title={title} onClose={onClose} closeLabel="Close QR code">
       <div style={{ textAlign: "center" }}>
         {error ? (
           <p style={{ color: "var(--danger)", fontSize: "0.875rem" }}>{error}</p>

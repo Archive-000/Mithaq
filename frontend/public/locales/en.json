@@ -118,6 +118,7 @@
   },
   "network": {
     "wrongNetwork": "Wrong network detected. Switch your wallet to {network} to continue.",
+    "checkAgain": "Check again",
     "mismatchBanner": "Your wallet is on the wrong network. Switch to {network} in your wallet extension to submit — proving still works, but submission is blocked until networks match.",
     "testnet": "Testnet",
     "mainnet": "Mainnet",

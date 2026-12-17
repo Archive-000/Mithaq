@@ -20,6 +20,9 @@ export interface ModalProps {
   /** Dialog title shown in the header */
   title: string;
   /** Called when the user dismisses the modal (Escape, backdrop click) */
+  onClose: () => void;
+  /** Accessible name of the close button */
+  closeLabel?: string;
   onClose?: () => void;
   /** Dialog content */
   children: React.ReactNode;
@@ -33,6 +36,7 @@ export function Modal({
   id,
   title,
   onClose,
+  closeLabel = "Close",
   children,
   className = "",
   maxWidth = "360px",
@@ -127,7 +131,7 @@ export function Modal({
           <button
             className="btn btn-ghost btn-sm modal-close-btn"
             onClick={onClose}
-            aria-label="Close"
+            aria-label={closeLabel}
           >
             <IconX size={15} />
           </button>
