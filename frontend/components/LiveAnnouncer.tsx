@@ -46,10 +46,10 @@ export function LiveAnnouncerProvider({ children }: { children: React.ReactNode 
       {children}
       <div style={visuallyHidden}>
         <div role="status" aria-live="polite" aria-atomic="true">
-          {messages.polite}
+          {messages.polite || null}
         </div>
         <div role="alert" aria-live="assertive" aria-atomic="true">
-          {messages.assertive}
+          {messages.assertive || null}
         </div>
       </div>
     </LiveAnnouncerContext.Provider>
