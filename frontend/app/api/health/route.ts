@@ -22,6 +22,9 @@ export async function GET() {
       timestamp: new Date().toISOString(),
       outboundSink: outboundSinkStats(),
     },
+    {
+      headers: { "Cache-Control": "no-store" },
+    },
     { headers: { "Cache-Control": "no-store" } },
   );
 }
