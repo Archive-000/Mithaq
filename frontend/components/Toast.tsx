@@ -155,7 +155,7 @@ function ToastItem({ toast, onDismiss }: { toast: ToastEntry; onDismiss: () => v
   const t = useTranslations();
   const icon =
     toast.variant === "success" ? (
-      <IconCheck size={13} stroke={2.5} />
+      <IconCheck size={13} stroke={2.5} aria-hidden="true" />
     ) : toast.variant === "error" ? (
       <IconAlertTriangle size={13} stroke={2} />
     ) : (
