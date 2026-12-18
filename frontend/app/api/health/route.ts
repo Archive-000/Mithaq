@@ -25,5 +25,6 @@ export async function GET() {
     {
       headers: { "Cache-Control": "no-store" },
     },
+    { headers: { "Cache-Control": "no-store" } },
   );
 }

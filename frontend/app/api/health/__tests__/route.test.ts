@@ -38,3 +38,9 @@ describe("GET /api/health", () => {
     expect(res.headers.get("cache-control")).toBe("no-store");
   });
 });
+describe("GET /api/health caching", () => {
+  it("is not cacheable (Cache-Control: no-store)", async () => {
+    const res = await GET();
+    expect(res.headers.get("cache-control")).toBe("no-store");
+  });
+});
