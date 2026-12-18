@@ -89,6 +89,10 @@ const VK_TTL: u32 = 180 * DAY_IN_LEDGERS;
 // commit. See: SUPPORT_POLICY.md
 const MAX_PROOF_VALIDITY_SECONDS: u64 = 90 * 86_400;
 
+// Public inputs are 32-byte field elements. Reject blobs too short to hold
+// even one element before invoking the verifier.
+const MIN_PUBLIC_INPUTS_BYTES: usize = 32;
+
 #[contracttype]
 pub enum DataKey {
     Admin,
@@ -368,10 +372,11 @@ impl CredentialVerifier {
     /// the VK by `(credential_type, vk_version)`. Pass `vk_version = None` to
     /// use the latest registered version automatically.
     ///
-    /// Returns `true` iff the proof is valid. Returns `false` for malformed
-    /// inputs or invalid proofs; panics with `VkNotSet` if no VK has been
-    /// registered for this type/version, or with `VersionDeprecated` if the
-    /// requested version has been deprecated.
+    /// Returns `true` iff the proof is valid. Malformed inputs — including
+    /// public inputs shorter than `MIN_PUBLIC_INPUTS_BYTES` — return `false`.
+    /// Panics with `VkNotSet` if no VK has been registered for this
+    /// type/version, or with `VersionDeprecated` if the requested version has
+    /// been deprecated.
     pub fn verify_proof(
         env: Env,
         credential_type: Symbol,
@@ -381,6 +386,11 @@ impl CredentialVerifier {
     ) -> bool {
         // Proofs are fixed-length; reject early before touching the verifier.
         if proof.len() as usize != PROOF_BYTES {
+            return false;
+        }
+
+        // Public inputs must contain at least one 32-byte field element.
+        if (public_inputs.len() as usize) < MIN_PUBLIC_INPUTS_BYTES {
             return false;
         }
 
